@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: monitor-data
@@ -34,6 +35,18 @@ jobs:
         env:
           MONITOR_KEY: ${{ secrets.MONITOR_KEY }}
         run: xvfb-run -a -s "-screen 0 1366x900x24" node scripts/form-check.mjs
+      - name: Send notifications (GitHub issue / email / Teams-Slack)
+        if: always()
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          NOTIFY_EMAIL_TO: ${{ secrets.NOTIFY_EMAIL_TO }}
+          NOTIFY_EMAIL_FROM: ${{ secrets.NOTIFY_EMAIL_FROM }}
+          NOTIFY_WEBHOOK_URL: ${{ secrets.NOTIFY_WEBHOOK_URL }}
+        run: node scripts/notify.mjs forms
       - name: Save results
         if: always()
         run: bash scripts/commit-data.sh "form check"
