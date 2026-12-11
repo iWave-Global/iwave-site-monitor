@@ -2,6 +2,20 @@
   "siteName": "iWave Global",
   "displayTimezone": "Asia/Kolkata",
 
+  "notify": {
+    "_comment": "Alerts when the site is down, product pages fail, the homepage is slow, or a form breaks. A GitHub Issue is opened (watchers + githubMentions get an email/app push); email and Teams/Slack messages are sent too if their secrets are set (see README > Notifications). One alert per problem, a reminder every reminderHours while it lasts, and an 'all clear' when it recovers.",
+    "enabled": true,
+    "productPagesThreshold": 3,
+    "slowHomepage": true,
+    "slowConsecutiveChecks": 2,
+    "formWarnings": false,
+    "reminderHours": 6,
+    "recoveryNotice": true,
+    "githubIssues": true,
+    "githubMentions": ["iWave-Global"],
+    "dashboardUrl": "https://iwave-global.github.io/iwave-site-monitor/"
+  },
+
   "speed": {
     "_comment": "Checked every hour. mustContain = text that must appear in the page HTML (catches blank/broken pages).",
     "pages": [

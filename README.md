@@ -62,8 +62,39 @@ After each run finishes (green ✓), refresh the dashboard. From then on everyth
 - **Download CSV** on every table, ready for Excel or reports.
 - **Edit pages & forms** opens `config.json` for editing.
 
-## Email alerts (free)
-When the site goes down or a form breaks, that workflow run is marked **failed**, and GitHub emails the repository owner. Make sure **GitHub → Settings → Notifications → Actions → "Send notifications for failed workflows only"** is ticked (email).
+## Notifications (downtime, errors, slow pages, broken forms)
+You get a message **when a problem starts**, a **reminder every 6 hours** while it lasts, and an **"all clear" when it recovers**. Each problem is announced once, not every hour.
+
+**What triggers an alert** (change in `config.json` → `notify`):
+| Alert | When |
+|---|---|
+| 🔴 DOWN | The homepage (or any page in `speed.pages`) fails twice in a row (502, 503, 504, timeout, DNS, SSL, blank page) |
+| 🔴 ERROR | 3 or more product pages failing at once (`productPagesThreshold`), e.g. "Database Error", 500, 403, timeouts |
+| 🔴 SLOW | Homepage server response over 3 s on 2 checks in a row (`slowHomepage`) |
+| 🔴 FORM BROKEN | A contact/brochure form fails (`formWarnings: true` also alerts on reCAPTCHA spam warnings) |
+
+**Where alerts go.** Set up one or more:
+
+1. **GitHub Issue + email/app push (free, already on).** Each problem opens an Issue labelled `alert`, which is closed automatically on recovery. To receive it:
+   - Each person signs in to GitHub, opens this repo, clicks **Watch → Custom → Issues → Apply** (or **All activity**).
+   - In **GitHub → Settings → Notifications**, turn on **Email** (and **GitHub Mobile** for phone push) for "Watching".
+   - Or add their GitHub usernames to `notify.githubMentions` in `config.json`, e.g. `["alice", "bob"]`. @mentions are always delivered.
+2. **Email to any address (recommended for the team).** Add these in **Settings → Secrets and variables → Actions → New repository secret**:
+   | Secret | Example |
+   |---|---|
+   | `SMTP_HOST` | `smtp.office365.com` (Microsoft 365) or `smtp.gmail.com` |
+   | `SMTP_PORT` | `587` |
+   | `SMTP_USER` | the mailbox that sends the alerts, e.g. `alerts@yourcompany.com` |
+   | `SMTP_PASS` | that mailbox's password or **app password** (Gmail/M365 with 2-step sign-in need an app password) |
+   | `NOTIFY_EMAIL_TO` | `person1@yourcompany.com, person2@yourcompany.com` |
+   | `NOTIFY_EMAIL_FROM` | optional, e.g. `iWave Site Monitor <alerts@yourcompany.com>` |
+   Recipients are kept in secrets so they are not published in this public repo.
+3. **Microsoft Teams / Slack / Google Chat.** Create an incoming webhook and save its URL as the secret `NOTIFY_WEBHOOK_URL`.
+   - Teams: in the channel, **… → Workflows → "Post to a channel when a webhook request is received"**, then copy the URL.
+
+**Test it:** **Actions → Send a test notification → Run workflow**. Within about 2 minutes you should get a test Issue (opened and closed straight away), an email and/or a Teams/Slack message. The run log shows which channels worked.
+
+Alert history is kept in `docs/data/notify-state.json`.
 
 ## How the form check works
 `"mode": "submit"` (current setting): opens the page in a real Chrome browser, checks that the form, fields, Submit button and reCAPTCHA load, fills in the test details, submits, and waits up to 30 s for the thank-you message, a file download, or a thank-you page. If it fails, the log shows the form's own error message (for example "invalid phone number" or a reCAPTCHA rejection), whether the request reached the server, and a screenshot.
